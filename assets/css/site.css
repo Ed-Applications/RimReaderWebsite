@@ -147,6 +147,7 @@ tr.here td { color: var(--rr-text); font-weight: var(--rr-weight-semibold); }
 
 /* Figures and diagrams */
 .fig { margin: var(--rr-space-5) 0 var(--rr-space-6); }
+.rr-card .card-photo { display: block; width: 100%; height: auto; border-radius: var(--rr-radius-input); margin-bottom: var(--rr-space-4); }
 .fig { max-width: 900px; }
 .fig img, .fig svg { display: block; width: 100%; height: auto; border-radius: var(--rr-radius-card); }
 .fig figcaption, .diagram figcaption { font-size: var(--rr-text-small); line-height: var(--rr-lh-small); color: var(--rr-text-2); margin-top: var(--rr-space-2); }
