@@ -409,9 +409,9 @@ def structured(meta, rel, body):
         return jsonld({"@context": "https://schema.org", "@graph": [
             {"@type": "Organization", "@id": SITE + "/#org", "name": "Rim Reader", "legalName": "Middle TN Auto Repair LLC", "url": SITE + "/",
              "logo": SITE + "/assets/icon/rim-reader-icon-512.png", "email": "info@rimreader.com",
-             "sameAs": [FACTS["play-url"].split("&")[0], FACTS["shop-url"], FACTS["printables-url"]]},
+             "sameAs": [FACTS["play-url"].split("&")[0], FACTS["appstore-url"], FACTS["shop-url"], FACTS["printables-url"]]},
             {"@type": "WebSite", "name": "Rim Reader", "url": SITE + "/"},
-            {"@type": "MobileApplication", "name": "Rim Reader", "operatingSystem": "Android 10 or newer",
+            {"@type": "MobileApplication", "name": "Rim Reader", "operatingSystem": "Android 10 or newer, iOS 15.5 or newer",
              "applicationCategory": "UtilitiesApplication", "url": FACTS["play-url"].split("&")[0],
              "description": meta["description"], "publisher": {"@id": SITE + "/#org"},
              "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD", "description": "Free for the first full alignment on one vehicle; upgrades in the app."}}]})
