@@ -1,4 +1,4 @@
-<!--{"title": "3D-Printed Phone Bracket for Wheel Alignment", "crumb": "The bracket", "description": "The Rim Reader bracket: two 3D-printed parts that hold your phone square on the rim. Find your wedge, buy one printed, print it free, or make your own.", "nav": "bracket", "js": ["tools.js"], "image": "assets/img/share/bracket.jpg", "image_alt": "The Rim Reader bracket with a phone clamped in it by an orange wedge"}-->
+<!--{"title": "3D-Printed Phone Bracket for Wheel Alignment", "crumb": "The bracket", "description": "The Rim Reader bracket: two 3D-printed parts that hold your phone square on the rim. Which wedge fits, buying one printed, printing it free, or making your own.", "nav": "bracket", "image": "assets/img/share/bracket.jpg", "image_alt": "The Rim Reader bracket with a phone clamped in it by an orange wedge"}-->
 <section class="hero page-hero">
   <div class="wrap">
     <div>
@@ -7,7 +7,7 @@
       <p class="lead">Two printed parts, the bracket and one wedge, hold your phone square against the rim, the same way every time. No screws, magnets or hardware to buy. It fits phones {{fact:phone-width}} wide in their case.</p>
       <div class="actions">
         <a class="rr-btn rr-btn-primary" href="{{fact:shop-url}}">Buy one printed</a>
-        <a class="rr-btn rr-btn-secondary" href="#wedge">Find your wedge</a>
+        <a class="rr-btn rr-btn-secondary" href="#wedge">Which wedge?</a>
       </div>
       <p class="hero-links"><a href="{{fact:printables-url}}">Or print it free</a></p>
     </div>
@@ -20,28 +20,23 @@
     <div class="split">
       <div class="text">
         <p class="rr-eyebrow">Will my phone fit?</p>
-        <h2>Find your wedge</h2>
-        <p>One wedge fits each phone width. Measure your phone <strong>in its case</strong>, at its widest point. Every phone takes a wedge from the wedge set; the number on its top is its size.</p>
-        <p class="rr-muted">On a boundary, such as 82.0 mm, either neighbour fits: take the higher number. If the wedge presses a button, take the next number up.</p>
+        <h2>Which wedge?</h2>
+        <p>Nothing to measure. The wedge set has eight wedges, numbered 1 to 8 on top, and fits phones {{fact:phone-width}} wide in their case. With the phone in the bracket, try them:</p>
+        <ol class="steps">
+          <li><strong>Start with wedge 1.</strong> Push it toward FRONT until it stops.</li>
+          <li><strong>Phone still loose? Take the next number up.</strong> Your wedge is the first one that clamps the phone so it can&rsquo;t shift or rock.</li>
+          <li><strong>Wedge presses a button?</strong> Take the next number up.</li>
+        </ol>
       </div>
-      <form class="finder" id="wedge-finder" autocomplete="off" data-shop-long="{{fact:shop-long-url}}" data-shop-short="{{fact:shop-short-url}}" data-shop-kit="{{fact:shop-kit-url}}" data-shop-brackets="{{fact:shop-brackets-url}}" data-shop-bracket="{{fact:shop-bracket-std-url}}" data-bracket-price="{{fact:bracket-price}}" data-brackets-price="{{fact:brackets-price}}" data-long-price="{{fact:long-set-price}}" data-short-price="{{fact:short-set-price}}" data-kit-price="{{fact:kit-price}}">
-        <div class="row">
-          <div>
-            <label for="wf-width">Width in its case</label>
-            <input class="field" id="wf-width" type="number" inputmode="decimal" min="40" max="120" step="0.1" placeholder="83">
-          </div>
-          <div>
-            <label for="wf-unit">Unit</label>
-            <select class="field" id="wf-unit"><option value="mm">mm</option><option value="in">inches</option></select>
-          </div>
-        </div>
-        <div id="wf-result" aria-live="polite"><noscript><p>The finder needs JavaScript. Use the table of popular phones below.</p></noscript></div>
-      </form>
+      <div class="text">
+        <p><strong>Buying it printed?</strong> The <a href="{{fact:shop-short-url}}">wedge set</a> ({{fact:short-set-price}}) has all eight sizes, and the <a href="{{fact:shop-kit-url}}">Complete Kit</a> ({{fact:kit-price}}) comes with it.</p>
+        <p><strong>Printing it?</strong> Print the whole wedge set. The wedges are small, and you&rsquo;ll have the right one whatever case you put on later.</p>
+      </div>
     </div>
 
     <div class="more-group wide">
     {{more:Popular phones and their wedge|phones}}
-    <p>A guide only. The widths in a case are <strong>estimates</strong>: the phone&rsquo;s published width plus 6.5 mm for a typical case. A slim case can be 2 to 4 mm narrower and drop a phone one band, so measure your own.</p>
+    <p>A starting point only: where each phone usually lands in a typical case. Your case can move it a number either way, so check that your wedge clamps the phone.</p>
     <div class="table-wrap">
       <table class="stack inline phone-table">
         <thead><tr><th>Phone</th><th class="num bare">Width, bare</th><th class="num">In a case (est.)</th><th>Wedge</th></tr></thead>
