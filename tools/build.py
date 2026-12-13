@@ -200,11 +200,13 @@ def head(meta, rel, root, extra_js, ld):
     noindex = '\n<meta name="robots" content="noindex">' if meta.get("noindex") else ""
     canonical = "" if meta.get("noindex") else '\n<link rel="canonical" href="%s">' % url
     js = "".join('\n<script src="%sassets/js/%s?v=%s" defer></script>' % (root, j, ver("assets/js/" + j)) for j in extra_js)
-    # Search Console / Bing verification and the cookie-free visit counter, when their codes are in facts.json
+    # Search Console / Bing verification, Google Analytics and the Cloudflare visit counter, when their codes are in facts.json
     if FACTS.get("google-site-verification"):
         noindex += '\n<meta name="google-site-verification" content="%s">' % html.escape(FACTS["google-site-verification"], quote=True)
     if FACTS.get("bing-site-verification"):
         noindex += '\n<meta name="msvalidate.01" content="%s">' % html.escape(FACTS["bing-site-verification"], quote=True)
+    if FACTS.get("ga4-measurement-id"):
+        js += ga4_tag()
     if FACTS.get("cloudflare-analytics-token"):
         js += """\n<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "%s"}'></script>""" % html.escape(FACTS["cloudflare-analytics-token"], quote=True)
     return """<!doctype html>
@@ -465,14 +467,15 @@ def redirect_page(meta, rel, root):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title} | Rim Reader</title>
 <meta name="robots" content="noindex">
-<meta http-equiv="refresh" content="0; url={t}">
-<script>{ios}location.replace({js});</script>
+<meta http-equiv="refresh" content="{delay}; url={t}">{track}
 </head>
 <body>
 <p>Taking you to <a href="{t}">{title}</a>.</p>
 </body>
 </html>
-""".format(title=html.escape(meta["title"]), t=t, js=json.dumps(target), ios=ios)
+""".format(title=html.escape(meta["title"]), t=t, delay=2 if FACTS.get("ga4-measurement-id") else 0,
+           track=(ga4_tag("kit_card_scan" if meta.get("app_link") else "redirect", ios + "location.replace(%s);" % json.dumps(target))
+                  if FACTS.get("ga4-measurement-id") else "\n<script>%slocation.replace(%s);</script>" % (ios, json.dumps(target))))
     return """<!doctype html>
 <html lang="en">
 <head>
@@ -488,6 +491,21 @@ def redirect_page(meta, rel, root):
 </body>
 </html>
 """.format(t=html.escape(meta["title"]), site=SITE, target=target.split("#")[0], root=root)
+
+
+def ga4_tag(event=None, then=None):
+    """Google Analytics 4 (Ed, 2026-12-13). Google signals and ad personalization are off,
+    so visits are counted for reporting only. With an event and a target, the page sends
+    the event and then goes to the target (used by the kit card's QR redirect)."""
+    gid = json.dumps(FACTS["ga4-measurement-id"])
+    tag = ("\n<script async src=\"https://www.googletagmanager.com/gtag/js?id=%s\"></script>"
+           "\n<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}"
+           "gtag('js',new Date());gtag('config',%s,{allow_google_signals:false,allow_ad_personalization_signals:false});")
+    tag = tag % (html.escape(FACTS["ga4-measurement-id"], quote=True), gid)
+    if event:
+        tag += ("var rrGo=false;function rrNext(){if(rrGo)return;rrGo=true;%s}"
+                "gtag('event',%s,{transport_type:'beacon',event_callback:rrNext});setTimeout(rrNext,900);") % (then, json.dumps(event))
+    return tag + "</script>"
 
 
 def clean_links(out):
