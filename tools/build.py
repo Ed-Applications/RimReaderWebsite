@@ -9,8 +9,10 @@ Its first line is a comment holding the page's settings as JSON:
 
 Settings: title, description (keep it under about 155 characters), nav (which
 menu item is lit), help (true for a help-center page), js (extra scripts),
-image (the picture shown when the page is shared), noindex, abs_root, and
-redirect (the page only sends the visitor on to that address).
+image (the picture shown when the page is shared), noindex, abs_root,
+redirect (the page only sends the visitor on to that address), and lang (the
+page's language when it is not English, say "fr-CA"; 2026-12-16, the French
+Terms and privacy policy for Canada).
 
 This script wraps each page in the shared head, header and footer and writes
 the finished page to the same relative path at the top of the repository
@@ -210,7 +212,7 @@ def head(meta, rel, root, extra_js, ld):
     if FACTS.get("cloudflare-analytics-token"):
         js += """\n<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "%s"}'></script>""" % html.escape(FACTS["cloudflare-analytics-token"], quote=True)
     return """<!doctype html>
-<html lang="en">
+<html lang="{lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -238,7 +240,7 @@ def head(meta, rel, root, extra_js, ld):
 <link rel="stylesheet" href="{root}assets/css/site.css?v={v_site}">
 <script src="{root}assets/js/theme.js?v={v_theme}" defer></script>{js}{ld}
 </head>
-""".format(full=html.escape(full), full_e=html.escape(full, quote=True), desc=desc, noindex=noindex,
+""".format(full=html.escape(full), full_e=html.escape(full, quote=True), desc=desc, noindex=noindex, lang=html.escape(meta.get("lang", "en"), quote=True),
            canonical=canonical, url=url, image=image, share_alt=html.escape(meta.get("image_alt", SHARE_ALT), quote=True), root=root, js=js, ld=ld,
            v_tok=ver("assets/css/rim-reader.css"), v_site=ver("assets/css/site.css"), v_theme=ver("assets/js/theme.js"))
 

@@ -46,7 +46,7 @@ A page whose settings include `"redirect": "page.html#anchor"` only sends visito
 | `help/` | The help center: getting started, set up, measuring, results, history and reports, alignment basics, all 17 lessons, troubleshooting |
 | `support.html` | How support works and how to contact us. Usable as the app stores' support URL |
 | `privacy.html` | Privacy policy. Usable as the app stores' privacy-policy URL |
-| `terms.html` | Terms of Use and Safety, version 6, word for word as the app shows it |
+| `terms.html` | Terms of Use and Safety, version 12, word for word as the app shows it. `terms-fr.html` is the French for Canada; `terms-v10.html` keeps version 10 |
 | `404.html` | Shown for an address that doesn't exist |
 
 ## Where things come from
@@ -57,6 +57,6 @@ A page whose settings include `"redirect": "page.html#anchor"` only sends visito
 - **Lessons:** `assets/js/lesson-engine.js` and `assets/js/lessons-data.js` are copied from the app repository's lesson gallery (`docs/design/tutorial/`), so the site plays the same lessons as the app. `assets/js/lessons.js` is the player and `assets/js/lesson-loader.js` loads it on the first tap. The still pictures in `assets/img/lesson/` (one per lesson and theme) are drawn by the same engine. When the lessons change in the app, copy them again and re-make the stills.
 - **Sample reports:** `assets/img/report/` are the report design samples from `docs/design/alignment-report/` in the app repository, with made-up names and numbers, and are captioned that way. Replace them with real exports from the released app.
 - **Bracket pictures:** `assets/img/bracket/`, made from the print files of bracket design 1.7.0. Re-make them when the bracket changes.
-- **Terms page:** the text of `docs/legal/terms-of-use-v6.md` in the app repository. When the app's terms get a new version, this page must be updated to match.
+- **Terms pages:** the text of `docs/legal/terms-of-use-v12.md` and `terms-of-use-v12.fr.md` in the app repository (version 10 from `terms-of-use-v10.md`). When the app's terms get a new version, this page must be updated to match.
 - **Privacy page:** written from Section 9 of the terms and from what this site does. If the app's handling of information changes, both change together.
 - **Facts:** every number and step on the site comes from the app repository's guides, requirements and test results as of app version 0.132 (October 2026). Figures used on several pages live in `src/facts.json`.
