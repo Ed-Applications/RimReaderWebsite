@@ -462,6 +462,12 @@ def redirect_page(meta, rel, root):
         if meta.get("app_link"):
             ios_target = FACTS.get("appstore-url") or (root + "get.html")
             ios = "if (/iPhone|iPad|iPod/.test(navigator.userAgent)) location.replace({0}); else ".format(json.dumps(ios_target))
+        # Where the visit came from, for Google Analytics (Ed, 2026-12-27). A channel
+        # link carries its own source. The store links are what the app's "Buy our
+        # bracket" button opens, so one that arrives with no source counts as the app.
+        m = re.search(r"utm_source%3D([^%&]+)%26utm_medium%3D([^%&]+)", target)
+        source, medium = m.groups() if m else ("rim-reader-app", "app")
+        event = "redirect" if not meta.get("app_link") else "kit_card_scan" if source == "kit-card" else "short_link"
         return """<!doctype html>
 <html lang="en">
 <head>
@@ -476,7 +482,7 @@ def redirect_page(meta, rel, root):
 </body>
 </html>
 """.format(title=html.escape(meta["title"]), t=t, delay=2 if FACTS.get("ga4-measurement-id") else 0,
-           track=(ga4_tag("kit_card_scan" if meta.get("app_link") else "redirect", ios + "location.replace(%s);" % json.dumps(target))
+           track=(ga4_tag(event, ios + "location.replace(%s);" % json.dumps(target), (source, medium), only_if_direct=not m)
                   if FACTS.get("ga4-measurement-id") else "\n<script>%slocation.replace(%s);</script>" % (ios, json.dumps(target))))
     return """<!doctype html>
 <html lang="en">
@@ -495,15 +501,21 @@ def redirect_page(meta, rel, root):
 """.format(t=html.escape(meta["title"]), site=SITE, target=target.split("#")[0], root=root)
 
 
-def ga4_tag(event=None, then=None):
+def ga4_tag(event=None, then=None, campaign=None, only_if_direct=False):
     """Google Analytics 4 (Ed, 2026-12-13). Google signals and ad personalization are off,
     so visits are counted for reporting only. With an event and a target, the page sends
-    the event and then goes to the target (used by the kit card's QR redirect)."""
+    the event and then goes to the target: kit_card_scan for the kit card's QR code,
+    short_link for the other channel links, redirect for the store links. A campaign
+    is (source, medium), with only_if_direct used when the browser gives no referrer."""
     gid = json.dumps(FACTS["ga4-measurement-id"])
     tag = ("\n<script async src=\"https://www.googletagmanager.com/gtag/js?id=%s\"></script>"
            "\n<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}"
-           "gtag('js',new Date());gtag('config',%s,{allow_google_signals:false,allow_ad_personalization_signals:false});")
-    tag = tag % (html.escape(FACTS["ga4-measurement-id"], quote=True), gid)
+           "gtag('js',new Date());var rrConf={allow_google_signals:false,allow_ad_personalization_signals:false};%sgtag('config',%s,rrConf);")
+    camp = ""
+    if campaign:
+        camp = "%srrConf.campaign_source=%s,rrConf.campaign_medium=%s;" % (
+            "if(!document.referrer)" if only_if_direct else "", json.dumps(campaign[0]), json.dumps(campaign[1]))
+    tag = tag % (html.escape(FACTS["ga4-measurement-id"], quote=True), camp, gid)
     if event:
         tag += ("var rrGo=false;function rrNext(){if(rrGo)return;rrGo=true;%s}"
                 "gtag('event',%s,{transport_type:'beacon',event_callback:rrNext});setTimeout(rrNext,900);") % (then, json.dumps(event))
