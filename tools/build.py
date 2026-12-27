@@ -510,11 +510,13 @@ def ga4_tag(event=None, then=None, campaign=None, only_if_direct=False):
     gid = json.dumps(FACTS["ga4-measurement-id"])
     tag = ("\n<script async src=\"https://www.googletagmanager.com/gtag/js?id=%s\"></script>"
            "\n<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}"
-           "gtag('js',new Date());var rrConf={allow_google_signals:false,allow_ad_personalization_signals:false};%sgtag('config',%s,rrConf);")
+           "gtag('js',new Date());%sgtag('config',%s,{allow_google_signals:false,allow_ad_personalization_signals:false});")
     camp = ""
     if campaign:
-        camp = "%srrConf.campaign_source=%s,rrConf.campaign_medium=%s;" % (
-            "if(!document.referrer)" if only_if_direct else "", json.dumps(campaign[0]), json.dumps(campaign[1]))
+        # gtag ignores campaign fields passed to config, so the source goes in the address
+        camp = "if(!/utm_source=/.test(location.search)%s)history.replaceState(null,'',location.pathname+%s);" % (
+            "&&!document.referrer" if only_if_direct else "",
+            json.dumps("?utm_source=%s&utm_medium=%s" % campaign))
     tag = tag % (html.escape(FACTS["ga4-measurement-id"], quote=True), camp, gid)
     if event:
         tag += ("var rrGo=false;function rrNext(){if(rrGo)return;rrGo=true;%s}"
