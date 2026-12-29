@@ -4,7 +4,7 @@
 
   // ---------------------------------------------------------------- wedge finder
   // Bands are 3 mm of the phone's width in its case: 67-70 ... 88-91, wedges 8 ... 1.
-  // Every phone takes the wedge set; the long wedges are optional (Ed, 2026-11-29).
+  // Every phone takes the wedge set.
   // On an exact boundary either band fits: take the narrower one (the higher number).
   function wedgeFinder(form) {
     var width = form.querySelector("#wf-width"), unit = form.querySelector("#wf-unit"),
