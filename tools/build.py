@@ -454,19 +454,26 @@ def redirect_page(meta, rel, root):
     if target.startswith(("http://", "https://")):
         # A short rimreader.com address that forwards to another site (the store),
         # so the app and printed material can use a link we control.
-        t = html.escape(target, quote=True)
-        # A channel link ("app_link": true) sends iPhones to the App Store once
-        # appstore-url is filled in, and to the Get the app page until then, so
-        # the tagged Google Play link only serves Android visitors.
-        ios = ""
-        if meta.get("app_link"):
-            ios_target = FACTS.get("appstore-url") or (root + "get.html")
-            ios = "if (/iPhone|iPad|iPod/.test(navigator.userAgent)) location.replace({0}); else ".format(json.dumps(ios_target))
         # Where the visit came from, for Google Analytics (Ed, 2026-12-27). A channel
         # link carries its own source. The store links are what the app's "Buy our
         # bracket" button opens, so one that arrives with no source counts as the app.
         m = re.search(r"utm_source%3D([^%&]+)%26utm_medium%3D([^%&]+)", target)
         source, medium = m.groups() if m else ("rim-reader-app", "app")
+        # A channel link ("app_link": true) sends an iPhone or iPad to the App Store and
+        # an Android phone to the tagged Google Play link. Anything else (a Windows PC,
+        # a Mac) gets the Get the app page, with both store buttons, so the visitor picks
+        # (Ed, 2026-12-31). The address carries the source, and get-app.js passes it on
+        # to the Google Play button.
+        fallback = target
+        go = "location.replace(%s);" % json.dumps(target)
+        if meta.get("app_link"):
+            fallback = "%sget.html?utm_source=%s&utm_medium=%s" % (root, source, medium)
+            go = ("var u=navigator.userAgent;"
+                  "if(/iPhone|iPad|iPod/.test(u)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))location.replace(%s);"
+                  "else if(/Android/i.test(u))location.replace(%s);"
+                  "else location.replace(%s);") % (
+                      json.dumps(FACTS.get("appstore-url") or fallback), json.dumps(target), json.dumps(fallback))
+        t = html.escape(fallback, quote=True)
         event = "redirect" if not meta.get("app_link") else "kit_card_scan" if source == "kit-card" else "short_link"
         return """<!doctype html>
 <html lang="en">
@@ -482,8 +489,8 @@ def redirect_page(meta, rel, root):
 </body>
 </html>
 """.format(title=html.escape(meta["title"]), t=t, delay=2 if FACTS.get("ga4-measurement-id") else 0,
-           track=(ga4_tag(event, ios + "location.replace(%s);" % json.dumps(target), (source, medium), only_if_direct=not m)
-                  if FACTS.get("ga4-measurement-id") else "\n<script>%slocation.replace(%s);</script>" % (ios, json.dumps(target))))
+           track=(ga4_tag(event, go, (source, medium), only_if_direct=not m)
+                  if FACTS.get("ga4-measurement-id") else "\n<script>%s</script>" % go))
     return """<!doctype html>
 <html lang="en">
 <head>

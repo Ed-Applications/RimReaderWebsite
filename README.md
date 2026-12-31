@@ -29,6 +29,8 @@ Shortcuts a page can use (see the top of `tools/build.py`):
 
 A page whose settings include `"redirect": "page.html#anchor"` only sends visitors on (used for `compare.html`, now part of the accuracy page).
 
+A short app link such as `/yt` or `/card` (settings with `"app_link": true`) opens the App Store on an iPhone or iPad, Google Play on Android, and `get.html` with both store buttons on a computer. The link's source stays on the Google Play button for tracking.
+
 ## Pages
 
 | Page | What it is |
