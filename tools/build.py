@@ -122,6 +122,9 @@ LESSON_ENGINE = ["lesson-engine.js", "lessons-data.js", "lessons.js"]
 
 
 FACTS = {}
+# Where the store ships (its policy, 2026-12-19): the 48 contiguous states and DC. Used in bracket.html's product data.
+SHIPS_TO = ("AL AZ AR CA CO CT DE DC FL GA ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA "
+            "RI SC SD TN TX UT VT VA WA WV WI WY").split()
 
 
 def link(root, href):
@@ -423,11 +426,14 @@ def structured(meta, rel, body):
         return jsonld({"@context": "https://schema.org", "@graph": [
             {"@type": "Product", "name": "Rim Reader Complete Kit", "brand": {"@type": "Brand", "name": "Rim Reader"},
              "description": "Both Rim Reader camera brackets and a full set of eight wedges for phones 67 to 91 mm wide in their case, 3D-printed in PETG.",
-             "image": SITE + "/assets/img/bracket/studio-phone.webp", "sku": "RR-KIT",
+             "image": SITE + "/assets/img/bracket/studio-phone.webp", "sku": "RR-KIT-S",
              "offers": {"@type": "Offer", "url": FACTS["shop-kit-url"], "price": FACTS["kit-price"].lstrip("$"), "priceCurrency": "USD",
                         "availability": "https://schema.org/InStock", "itemCondition": "https://schema.org/NewCondition",
                         "shippingDetails": {"@type": "OfferShippingDetails", "shippingRate": {"@type": "MonetaryAmount", "value": "0", "currency": "USD"},
-                                            "shippingDestination": {"@type": "DefinedRegion", "addressCountry": "US"}}}},
+                                            "shippingDestination": {"@type": "DefinedRegion", "addressCountry": "US", "addressRegion": SHIPS_TO},
+                                            "deliveryTime": {"@type": "ShippingDeliveryTime",
+                                                             "handlingTime": {"@type": "QuantitativeValue", "minValue": 3, "maxValue": 5, "unitCode": "DAY"},
+                                                             "transitTime": {"@type": "QuantitativeValue", "minValue": 2, "maxValue": 5, "unitCode": "DAY"}}}}},
             crumbs_ld([("The bracket", rel)])]})
     if rel == "faq.html":
         return jsonld(faq_ld(body))
